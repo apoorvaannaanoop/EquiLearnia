@@ -1,3 +1,4 @@
+
 import streamlit as st
 from google import genai
 import re
@@ -236,7 +237,6 @@ elif page == "My Learning":
             st.error("Gemini returned an empty response.Please try again")
             st.stop() 
         st.session_state["diagnostic_submitted"]=True
-        st.write("Gemini response:", response.text)
 
         score_match = re.search(
     r"Final Score:\s*\**\s*(\d+(?:\.\d+)?)",
@@ -273,27 +273,32 @@ elif page == "My Learning":
         with st.container(border=True):
           st.subheader("📖 Your Personalized Lesson")
           st.markdown(st.session_state["lesson"])
-       if st.button("Check your understanding"):
-        prompt=f"""You are EquiLearnia, a friendly AI tutor.Read this lesson:{st.session_state["lesson"]}The lesson contains explanations of weak concepts and may introduce a new topic.Your task:1. Identify the next new topic introduced in the lesson.2. Generate exactly 3 practice questions ONLY about that new topic.3. Do not generate questions about the earlier weak concepts.4. Start with an easy question and gradually increase difficulty.5. Each question must be on a separate line.6. Do not include greetings, introductions, numbering, headings or answers7. Return ONLY the 3 questions.Do not include greetings or introductions.Do not include motivational messages.Do not ask follow-up questions.Do not repeat the entire question unnecessarily."""
-        try:
+
+       if st.session_state["lesson"] and not st.session_state["practice_started"]:
+        if st.button("Check your understanding"):
+         prompt=f"""You are EquiLearnia, a friendly AI tutor.Read this lesson:{st.session_state["lesson"]}The lesson contains explanations of weak concepts and may introduce a new topic.Your task:1. Identify the next new topic introduced in the lesson.2. Generate exactly 3 practice questions ONLY about that new topic.3. Do not generate questions about the earlier weak concepts.4. Start with an easy question and gradually increase difficulty.5. Each question must be on a separate line.6. Do not include greetings, introductions, numbering, headings or answers7. Return ONLY the 3 questions.Do not include greetings or introductions.Do not include motivational messages.Do not ask follow-up questions.Do not repeat the entire question unnecessarily."""
+         try:
             response=client.models.generate_content(model="gemini-3.5-flash-lite",contents=prompt)
-        except Exception as e:
+         except Exception as e:
              st.error(f"Something went wrong {e}")
              st.stop()
-        if response.text:
+         if response.text:
            st.session_state["practice_questions"]=[question.strip()for question in response.text.split("\n")if question.strip()]
 
-        else:
+         else:
             st.error("Gemini returned an empty response.Please try again")
             st.stop() 
-        st.session_state["practice_started"]=True
+         st.session_state["practice_started"]=True
+
        if st.session_state["started"] and st.session_state["practice_started"] and st.session_state["practice_questions"]:
         for i, question in enumerate(st.session_state["practice_questions"]):
             with st.container(border=True):
               st.markdown(f"**Practice Question {i+1}**")
               st.write(question)
               st.text_area("Your answer",key=f"practice_answer_{i}",placeholder="Type your answer here")
-        if st.button("Submit Practice Answers",disabled=st.session_state["practice_submitted"]):
+
+        if st.session_state["started"] and st.session_state["practice_started"] and st.session_state["practice_questions"]:
+         if st.button("Submit Practice Answers",disabled=st.session_state["practice_submitted"]):
             practice_answers=[]
             for i in range(len(st.session_state["practice_questions"])):
                 practice_answers.append(st.session_state[f"practice_answer_{i}"])
@@ -314,7 +319,6 @@ elif page == "My Learning":
                 st.error("Gemini returned an empty response.Please try again")
                 st.stop() 
             st.session_state["practice_submitted"]=True
-            st.write("Gemini response:", response.text)
             practice_score_match = re.search(
     r"Final Score:\s*\**\s*(\d+(?:\.\d+)?)",
     response.text,
@@ -331,7 +335,7 @@ elif page == "My Learning":
                     "type":"Practice"
                    })
 
-       if st.session_state["practice_evaluation"]:
+        if st.session_state["practice_evaluation"]:
          with st.container(border=True):
            st.subheader("🏆 Your Practice Results")
            st.markdown(st.session_state["practice_evaluation"])
@@ -405,11 +409,3 @@ elif page == "My Progress":
         st.success("🎉 First Step - Completed your first learning session!")
       else:
         st.info("Complete your first learning session to unlock an achievement!")
-
-
-
-
-
-
-
- 
