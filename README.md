@@ -5,6 +5,9 @@ EquiLearnia is an AI-powered personalized learning platform built using Python, 
 It helps learners understand topics at their own pace through diagnostic assessments, personalized lessons, and practice questions.
 
 The goal is to make learning more accessible, interactive, and personalized for everyone.
+## 🌐 Live Demo
+
+Try EquiLearnia here: [https://equilearnia.streamlit.app](https://equilearnia.streamlit.app)
 
 ## 💡 Problem Statement
 
